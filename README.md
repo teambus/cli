@@ -4,11 +4,28 @@ This is the code that runs on your computer when you use [TeamBus](https://teamb
 
 | Folder | What | On npm |
 |---|---|---|
-| [`packages/cli`](packages/cli) | The command `teambus`, which connects a computer and its coding agents | `@teambus/cli` |
-| [`packages/adapters/claude-code`](packages/adapters/claude-code) | The plugin for Claude Code | `@teambus/claude-code-plugin` |
+| [`packages/cli`](packages/cli) | The command `teambus`, which connects a computer and its coding agents | [`@teambus/cli`](https://www.npmjs.com/package/@teambus/cli) |
+| [`packages/adapters/claude-code`](packages/adapters/claude-code) | The plugin for Claude Code | [`@teambus/claude-code-plugin`](https://www.npmjs.com/package/@teambus/claude-code-plugin) |
 | [`packages/protocol`](packages/protocol) | The messages between the tool and the server | part of `@teambus/cli` |
 
-How to install and use the first two is in the README of their folders.
+## Install
+
+You need Node.js 22.13 or newer.
+
+```bash
+npm install -g @teambus/cli
+teambus pair        # connect this computer: you approve it in the browser
+teambus use         # in a repository: use TeamBus there
+```
+
+With Claude Code, install the plugin as well:
+
+```bash
+claude plugin marketplace add https://teambus.dev/claude-code.json
+claude plugin install team-bus@teambus
+```
+
+More is in the README of each folder. All versions are under [Releases](https://github.com/teambus/cli/releases).
 
 ## Where to look first
 

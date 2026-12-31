@@ -1,4 +1,4 @@
-# Tests the command-line tool and the plugin for Claude Code, and puts them on npm if somebody starts it and asks for that.
+# Tests the command-line tool and the plugin for Claude Code, and puts them on npm, with a page under Releases, if somebody starts it and asks for that.
 name: Publish
 
 on:
@@ -91,4 +91,41 @@ jobs:
             read -r name version < <(about "$file")
             if npm view "$name@$version" version 2>/dev/null | grep -q .; then echo "$name $version is already there"; continue; fi
             npm publish "./$file" --access public --ignore-scripts
+          done
+
+  # A page under Releases for each version that is on npm. Starting this again adds what is missing.
+  releases:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: npm, path: npm }
+      - run: |
+          about() { tar -xzOf "$1" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0, "utf8")); [p.name, p.version].join(" ")'; }
+          for file in npm/*.tgz; do
+            read -r name version < <(about "$file")
+            tag="${name#@teambus/}-v$version"
+            if gh release view "$tag" > /dev/null 2>&1; then echo "$tag is already there"; continue; fi
+            # npm looks for malware first, which takes minutes.
+            for wait in $(seq 40); do
+              if published="$(npm pack "$name@$version" --silent --prefer-online)"; then break; fi
+              echo "$name $version cannot be loaded yet"; sleep 30
+            done
+            [ -n "$published" ] || { echo "::error::$name $version is not on npm. Start this again when it is."; exit 1; }
+            # The page names this commit, so what is on npm has to come from the same code.
+            rm -rf ours theirs; mkdir ours theirs
+            tar -xzf "$file" -C ours; tar -xzf "$published" -C theirs
+            diff -r ours theirs || { echo "::error::$name $version on npm was made from other code. Raise the version."; exit 1; }
+            case "$name" in
+              @teambus/cli) install="npm install -g $name@$version"; latest=true ;;
+              *) install=$'claude plugin marketplace add https://teambus.dev/claude-code.json\nclaude plugin install team-bus@teambus'; latest=false ;;
+            esac
+            printf '[%s %s on npm](https://www.npmjs.com/package/%s/v/%s)\n\n```bash\n%s\n```\n' "$name" "$version" "$name" "$version" "$install" > notes.md
+            gh release create "$tag" "$published" --target "$GITHUB_SHA" --title "$name $version" --notes-file notes.md --latest=$latest
           done
