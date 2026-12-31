@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "team-bus": { "command": "teambus", "args": ["mcp"] }
+  }
+}

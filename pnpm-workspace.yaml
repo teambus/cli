@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+
+# esbuild works without its install script, so it is not allowed to run.
+allowBuilds:
+  esbuild: false

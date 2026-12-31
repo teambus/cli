@@ -1,0 +1,16 @@
+{
+  "name": "@teambus/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "exports": {
+    "./agent": {
+      "teambus-source": "./src/agent.ts",
+      "types": "./dist/agent.d.ts",
+      "default": "./dist/agent.js"
+    }
+  }
+}
