@@ -55,7 +55,7 @@ export async function reporting(tools: Tools, wanted: string | undefined): Promi
     `Coding agents that work in ${active.repository ? plain(active.repository) : 'this folder'} will report to the project "${name}" by themselves.`,
     '',
     'Shared:      short statements that an agent writes: decisions, blockers, temporary limits, discoveries. With your name, the repository, and the source.',
-    '             Also requests to one teammate, such as a question that your work needs answered. Only the two of you can read those.',
+    '             Also requests to one teammate, such as a question that your work needs answered. In your workspace, only the two of you can read those.',
     '             The same goes for a task that you hand over to one teammate: what is done, the branch, tests, and the step that is left.',
     '             And what an agent is working on right now: its goal, files, and ticket, with your name. Only teammates in engineering who may read the repository',
     '             see that. It disappears when the work ends, or 30 minutes after the last sign of the agent, and is deleted within about a day after that.',

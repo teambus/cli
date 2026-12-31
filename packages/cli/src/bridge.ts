@@ -37,6 +37,7 @@ const NO_HANDOVERS = 'Not sent: Team Bus does not know this session or this hand
 const NOT_NOTED = 'Teammates were not told what you work on, and it is not known whether somebody works on the same: Team Bus cannot be reached. Go on with your work, and tell the user.';
 const NO_INTENTS = 'Teammates were not told: Team Bus does not know this session any more, or its server is too old for this. Call start_session again and try it once more. If that fails, go on without it.';
 const NOT_WITHDRAWN = `Reporting was turned off, but Team Bus could not yet remove what you work on, so nothing was read. Try it again soon. ${UNKNOWN}`;
+const STOPPED = 'Team Bus is not used in this folder any more, or the address of its repository has changed. Go on without it. If the user wants it here, they can run: teambus use. After that, call start_session again.';
 const OTHER_PERSON = 'This computer was connected to another company, person, or server. Call start_session again.';
 
 const paths: Record<ReadingTool, (sessionId: string, input: Record<string, string>) => string> = {
@@ -64,6 +65,8 @@ const wasRefusedAtOnce = (error: Unreachable) => {
 /** Between one agent and Team Bus: it knows the project of the folder, and keeps reports until they have arrived. */
 export function createBridge(tools: Tools, queue: ReportQueue) {
   let origin: Origin | undefined;
+  /** The user no longer wants it in this folder. Said again each time, until a start works. */
+  let isStopped = false;
   let connection: Connection | undefined;
   let notBefore = 0;
   /** Sessions opened for reports of agents that started without a connection. */
@@ -115,6 +118,7 @@ export function createBridge(tools: Tools, queue: ReportQueue) {
       };
       const { sessionId, sharedWithProductReaders } = await openSession(current, next);
       origin = { ...next, ...(sessionId ? { sessionId } : {}) };
+      isStopped = false;
       return { status: 'started' as const, project: active.project, sharedWithProductReaders, reporting: await reportingOf(next), ...(await againOf(next)), ...more };
     } catch (error) {
       if (!(error instanceof Unreachable)) throw error;
@@ -124,6 +128,7 @@ export function createBridge(tools: Tools, queue: ReportQueue) {
     const { repository, place, chosen } = await findChoice(tools, identity.workspaceId);
     if (!chosen) throw new Problem(OFFLINE);
     origin = { ...base, ...identity, place, repository: repository ?? null, projectId: chosen };
+    isStopped = false;
     return {
       status: 'offline' as const,
       // Not known now, so the careful answer.
@@ -139,23 +144,31 @@ export function createBridge(tools: Tools, queue: ReportQueue) {
 
   /** The started session, if it still fits. */
   async function active(): Promise<Origin> {
-    if (!origin) throw new Problem('Call start_session first.');
+    // Several calls can be here at the same time, and one of them may end the session.
+    const from = origin;
+    if (!from) {
+      await withdrawWork();
+      throw new Problem(isStopped ? STOPPED : 'Call start_session first.');
+    }
+    const end = () => void (origin === from && (origin = undefined));
     const { identity } = await tools.settings.read();
-    if (!tools.env['TEAMBUS_TOKEN'] && identity && !isSamePerson(origin, identity)) {
-      origin = undefined;
+    if (!tools.env['TEAMBUS_TOKEN'] && identity && !isSamePerson(from, identity)) {
+      end();
       throw new Problem(OTHER_PERSON);
     }
-    const { chosen } = await findChoice(tools, origin.workspaceId);
-    if (chosen !== undefined && chosen !== origin.projectId) {
-      origin = undefined;
-      throw new Problem('The user has chosen another project for this folder. Call start_session again. What you know about the earlier project does not belong there.');
-    }
-    return origin;
+    const { chosen } = await findChoice(tools, from.workspaceId);
+    if (chosen === from.projectId) return from;
+    isStopped = chosen === undefined;
+    end();
+    await withdrawWork();
+    throw new Problem(isStopped ? STOPPED : 'The user has chosen another project for this folder. Call start_session again. What you know about the earlier project does not belong there.');
   }
 
   /** Sends what is waiting, in order. `busy` means that somebody else is doing it. */
   async function send(): Promise<{ outcomes: Map<string, Outcome>; busy: boolean }> {
     const outcomes = new Map<string, Outcome>();
+    // It could not be withdrawn when the session ended.
+    if (!origin) await withdrawWork();
     if (tools.now() < notBefore || !(await queue.list()).items.some((item) => !item.problem)) return { outcomes, busy: false };
     const current = await online();
     const done = await queue.whileSending(async () => {

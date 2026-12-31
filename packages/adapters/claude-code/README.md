@@ -36,7 +36,7 @@ At the start of a session, your agent sees what currently applies in the project
   version of Claude Code. When it searches, its search words.
 - **If reporting is on:** short statements that the agent writes, with your name and their source. If your company turns it on, a language model of Anthropic
   compares them, and their text is sent there.
-- **Also with reporting on:** requests to one teammate, when your work needs something from them, and tasks that you hand over to one. Only the two of you can read those. The agent tells you what it
+- **Also with reporting on:** requests to one teammate, when your work needs something from them, and tasks that you hand over to one. In your workspace, only the two of you can read those. The agent tells you what it
   sent, and you can withdraw it.
 - **Also with reporting on:** what the agent is working on right now: its goal, files, and ticket, with your name. Teammates in engineering who may read the repository see it until
   the work ends, or 30 minutes after the last sign of the agent. If you agreed to reporting before this was added, you are asked again.
@@ -50,6 +50,8 @@ It is a safety net, not a guarantee: other words for the same thing get through.
 
 **To stop:** `teambus reporting off` in the repository. Reports that are still waiting on your computer are not sent either. What was sent stays. To end reading,
 too: `teambus use --none`, or `claude plugin disable team-bus@teambus`.
+
+The [documentation](https://teambus.dev/docs/security) says who can read what.
 
 ## Permissions
 

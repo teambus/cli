@@ -1,6 +1,6 @@
 {
   "name": "@teambus/claude-code-plugin",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "TeamBus for Claude Code: shows your agent what the team knows about the project, and shares what it learns if you agree",
   "license": "MIT",
   "homepage": "https://teambus.dev",

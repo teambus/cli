@@ -215,6 +215,7 @@ export function choiceNeeded(projects: Project[]): string {
 
 /** Ends what `use` and `reporting on` started. Works without a connection. */
 export async function useNone(tools: Tools): Promise<void> {
+  if (choiceOfServer(tools)) throw new Problem('The project comes from TEAMBUS_PROJECT.');
   const { settings, print } = tools;
   const place = placeOf(await repositoryHere(tools), tools.folder);
   await settings.update((current) => {
