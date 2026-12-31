@@ -1,15 +1,11 @@
-# Tests the command-line tool and the plugin for Claude Code, and puts them on npm, with a page under Releases, if somebody starts it and asks for that.
+# Tests the command-line tool and the plugin for Claude Code, puts new versions on npm, and makes a page under Releases for them.
+# Runs with every change. Start it by hand to continue after a failure.
 name: Publish
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Really publish. Otherwise the packages are only made and tried
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -70,7 +66,7 @@ jobs:
 
   publish:
     needs: try
-    if: inputs.publish && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

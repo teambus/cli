@@ -33,6 +33,10 @@ Updates come from the npm registry that your npm uses, and are kept in the setti
 Nothing about a repository, before you run `teambus use` in it. Then agents can read what applies there: for that, the server gets the address of the repository, the branch, the name of the task, and search words.
 Agents report only after `teambus reporting on`, which explains what is shared and asks you. The [privacy page](https://teambus.dev/privacy) has the details.
 
+## Source code
+
+[github.com/teambus/cli](https://github.com/teambus/cli). Questions and bugs are welcome there.
+
 ## License
 
 [MIT](LICENSE)

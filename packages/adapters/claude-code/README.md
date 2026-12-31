@@ -79,6 +79,10 @@ Set `TEAMBUS_SERVER`, `TEAMBUS_TOKEN`, and `TEAMBUS_PROJECT` (the ID of the proj
 
 Plugins from your computer are not available in Claude Code on the web.
 
+## Source code
+
+[github.com/teambus/cli](https://github.com/teambus/cli). Questions and bugs are welcome there.
+
 ## License
 
 [MIT](LICENSE)
